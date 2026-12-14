@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c171b">
+<meta name="description" content="Original interactive Three.js neighborhood proof of concept — orbit, inspect, highlight buildings and toggle alternative uses for vacant lots. Designed by Legacy Labs / COSIE.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://justicelinderman-creator.github.io/soppy-nbm-showroom/demo/district-explorer/">
+<title>District 01 — Interactive 3D Scene | Legacy Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#eef3eb;--muted:#9eb2b4;--base:#0c171b;--panel:#102027;--panel2:#172a30;--line:#304850;--lime:#c5f57f;--sky:#b7d8d7}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:var(--base);color:var(--ink);font:400 14px/1.6 'DM Sans',sans-serif}button,a{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}.skip{position:absolute;top:-100px;left:12px;background:var(--lime);color:#111;padding:10px;z-index:20}.skip:focus{top:12px}
+.nav{height:80px;padding:0 clamp(18px,3.3vw,70px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px}.brand{font:800 25px 'Space Grotesk',sans-serif;letter-spacing:-.065em}.brand span{color:var(--lime)}.navLink{font-size:12px;font-weight:700;border:1px solid #6c8580;padding:11px 16px}.navLink:hover{background:var(--lime);color:#12201a}
+.intro{padding:41px clamp(18px,3.3vw,70px) 31px;display:flex;align-items:end;gap:30px;justify-content:space-between;max-width:1700px;margin:auto}.eyebrow,.overline,.smallCaps{color:var(--lime);font:700 10px 'Space Grotesk',sans-serif;letter-spacing:.16em}.intro h1{font:700 clamp(39px,4.8vw,76px)/.95 'Space Grotesk',sans-serif;letter-spacing:-.075em;margin:13px 0}.intro h1 em{font-style:normal;color:var(--lime)}.lede{max-width:680px;color:#bed0c6;font-size:14px;margin:13px 0 0}.introSide{text-align:right;align-self:stretch;display:flex;flex-direction:column;justify-content:end;color:#a1b8ad;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.08em}.introSide strong{font-size:22px;color:#f1f7eb;letter-spacing:-.06em}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;margin:0 clamp(18px,3.3vw,70px) 42px;gap:0;height:min(680px,66vw);min-height:510px;border:1px solid #46616a;background:#d6e7e8;max-width:1570px;margin-left:auto;margin-right:auto}.viewport{position:relative;overflow:hidden;isolation:isolate;background:#b9d7d6}.viewport canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.viewport canvas:active{cursor:grabbing}.viewport:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 90px rgba(9,36,46,.17);pointer-events:none}
+.viewTop{position:absolute;top:17px;left:19px;right:19px;display:flex;align-items:center;justify-content:space-between;z-index:2;pointer-events:none}.viewTag{font:700 10px 'Space Grotesk',sans-serif;letter-spacing:.12em;color:#11343a;background:rgba(242,255,248,.9);padding:9px 11px}.renderStatus{font:700 10px 'Space Grotesk',sans-serif;letter-spacing:.07em;color:#144436;background:#e4ffca;padding:9px 11px}.viewFooter{position:absolute;left:20px;right:20px;bottom:17px;display:flex;justify-content:space-between;gap:12px;z-index:2;pointer-events:none;color:#19343c;font:700 10px 'Space Grotesk',sans-serif;text-shadow:0 1px #deeceb}.viewFooter span{padding:8px 10px;background:rgba(232,246,237,.85)}
+.loading{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(140deg,#d5e8e6,#96bbc1);color:#15343b;gap:12px;text-align:center;padding:30px}.spinner{width:50px;height:50px;border:3px solid #698f8b;border-top-color:#0f3327;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.loading p{margin:0;color:#355f60}.loading[hidden]{display:none}
+.sidebar{background:var(--panel);border-left:1px solid #48616b;padding:23px 22px 18px;overflow:auto;display:flex;flex-direction:column;gap:20px}.sideHeading{display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid #36515a;padding-bottom:16px}.sideHeading h2{font:700 18px 'Space Grotesk',sans-serif;letter-spacing:-.04em;margin:0}.sideHeading small{font-size:11px;color:#acc1b9}.groupTitle{color:#b0d69c;font:700 10px 'Space Grotesk',sans-serif;letter-spacing:.12em;margin:0 0 11px}.views{display:grid;grid-template-columns:1fr 1fr;gap:8px}.preset{background:#1c3338;border:1px solid #3c5960;color:#ecf4e9;font-weight:600;font-size:12px;padding:11px 8px}.preset:hover,.preset[aria-pressed="true"]{border-color:var(--lime);color:var(--lime);background:#294538}.divider{border-top:1px solid #36515a}.selectedCard{background:#182d31;border:1px solid #35505a;padding:18px 16px}.selectedCard .identifier{color:var(--lime);font:700 10px 'Space Grotesk',sans-serif;letter-spacing:.14em}.selectedCard h3{font:700 25px/1.06 'Space Grotesk',sans-serif;letter-spacing:-.06em;margin:12px 0}.selectedCard p{font-size:12px;color:#bbcdc5;margin:0 0 16px;line-height:1.65}.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid #395359;padding-top:13px}.facts span{color:#98ada6;font-size:10px}.facts strong{display:block;color:#ecf4ed;font-size:12px}.toggle{width:100%;margin-top:15px;padding:11px 12px;border:1px solid var(--lime);background:var(--lime);color:#15241b;font-size:12px;font-weight:800}.toggle:hover{background:#e5ffbb}.toggle[hidden]{display:none}.sideNote{font-size:11px;color:#91a9a5;line-height:1.65;margin-top:auto}.sideNote strong{color:#d4e0d8}.legend{display:grid;gap:8px}.legend div{display:flex;align-items:center;gap:9px;color:#c2d5c9;font-size:11px}.swatch{width:10px;height:10px;border:1px solid #7e9e94;background:#aac7ba}.swatch.lot{background:#d6cfa8}.swatch.active{background:var(--lime)}
+.below{max-width:1570px;margin:0 auto 90px;padding:5px clamp(18px,3.3vw,70px);display:grid;grid-template-columns:1fr 1fr;gap:60px}.below h2{font:700 clamp(27px,3vw,41px)/1.1 'Space Grotesk',sans-serif;letter-spacing:-.055em;margin:10px 0 17px}.below p{color:#aebfb5;margin:0;line-height:1.8}.below a{display:inline-block;margin-top:20px;color:var(--lime);font-weight:800;border-bottom:1px solid currentColor}.features{display:grid;grid-template-columns:1fr 1fr;gap:12px}.features div{background:#15272c;border:1px solid #2c4749;padding:18px 17px;color:#d8e8da;font-size:12px}.features b{display:block;font-size:16px;color:var(--lime);margin-bottom:5px}.footer{padding:24px clamp(18px,3.3vw,70px);border-top:1px solid #2d4545;color:#9ab0a4;font-size:11px;display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap}.footer a{color:var(--lime)}
+@media(max-width:1000px){.workspace{grid-template-columns:minmax(0,1fr) 270px;min-height:520px}.sidebar{padding:17px 14px}.introSide{display:none}.below{gap:25px}.features{grid-template-columns:1fr}}
+@media(max-width:720px){.nav{height:70px;padding:0 17px}.brand{font-size:22px}.navLink{font-size:11px;padding:8px}.intro{padding:31px 17px 20px}.intro h1{font-size:clamp(41px,10vw,63px)}.lede{font-size:13px}.workspace{display:flex;flex-direction:column;height:auto;min-height:0;margin:0 12px 25px}.viewport{height:420px;flex:none}.sidebar{border:0;border-top:1px solid #41606a;padding:21px 18px;overflow:visible}.views{grid-template-columns:repeat(4,1fr)}.viewFooter{left:8px;right:8px;bottom:11px;font-size:8px}.viewFooter span{padding:6px}.viewTop{left:10px;right:10px;top:10px}.viewTag,.renderStatus{font-size:8px}.below{grid-template-columns:1fr;padding:25px 17px;gap:35px}.features{grid-template-columns:1fr 1fr}.footer{padding:22px 17px}}@media(max-width:430px){.viewport{height:350px}.views{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.spinner{animation:none}html{scroll-behavior:auto}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to 3D scene</a>
+<header class="nav"><a class="brand" href="../../">LEGACY<span>LABS.</span></a><a class="navLink" href="../../services/3d/">Commission original 3D work ↗</a></header>
+<main>
+<section class="intro"><div><span class="eyebrow">LEGACY LABS · INTERACTIVE SYSTEMS / STUDY 01</span><h1>THE DISTRICT.<br><em>YOUR PERSPECTIVE.</em></h1><p class="lede">Explore an original miniature neighborhood. Orbit the environment, inspect buildings, switch viewpoints and test alternative uses for two vacant sites. A working Three.js scene—not a pre-rendered video.</p></div><div class="introSide"><strong>12 / 02</strong>BUILDING PARCELS / ADAPTIVE LOTS<br><span style="margin-top:9px">ORIGINAL TECH DEMONSTRATION</span></div></section>
+<section class="workspace" id="workspace" aria-label="Interactive 3D neighborhood explorer">
+<div class="viewport" id="viewport">
+<div class="viewTop"><span class="viewTag">DISTRICT_01 / INTERACTIVE</span><span class="renderStatus" id="render-status">INITIALIZING</span></div>
+<div class="loading" id="loading"><div class="spinner"></div><b>Preparing your neighborhood...</b><p>Loading 3D scene and camera controls.</p></div>
+<div class="viewFooter"><span>DRAG TO ORBIT · SCROLL TO ZOOM</span><span>SELECT BUILDINGS TO INSPECT</span></div>
+</div>
+<aside class="sidebar" aria-label="Scene controls">
+<div class="sideHeading"><h2>Scene controls</h2><small>01 / EXPLORER</small></div>
+<div><p class="groupTitle">CAMERA VIEWS</p><div class="views">
+<button class="preset" type="button" data-preset="overview" aria-pressed="true">Overview</button>
+<button class="preset" type="button" data-preset="street" aria-pressed="false">Street level</button>
+<button class="preset" type="button" data-preset="plan" aria-pressed="false">Top-down</button>
+<button class="preset" type="button" data-preset="opposite" aria-pressed="false">Reverse</button>
+</div></div>
+<div class="divider"></div>
+<div><p class="groupTitle">SELECTED LOCATION</p>
+<div class="selectedCard" aria-live="polite">
+<span class="identifier" id="parcel-id">WELCOME / DISTRICT_01</span>
+<h3 id="parcel-title">Choose a building</h3>
+<p id="parcel-desc">Click or tap a structure or one of the two golden vacant parcels to inspect it. Rotate the camera to examine it from any angle.</p>
+<div class="facts"><div><span>PARCEL TYPE</span><strong id="parcel-kind">Interactive</strong></div><div><span>HEIGHT</span><strong id="parcel-height">—</strong></div></div>
+<button class="toggle" type="button" id="lot-toggle" hidden>Activate alternative layout</button>
+</div></div>
+<div><p class="groupTitle">SCENE LEGEND</p><div class="legend"><div><span class="swatch"></span>Existing buildings</div><div><span class="swatch lot"></span>Vacant development sites</div><div><span class="swatch active"></span>Selected parcel</div></div></div>
+<div class="sideNote"><strong>Production note.</strong> This is an original procedural demonstration built with Three.js, not a real city plan or an existing client's commission. It has no accounts, payments, uploads, tracking or personal data collection.</div>
+</aside>
+</section>
+<section class="below">
+<div><span class="overline">WHAT THIS DEMO SHOWS</span><h2>From static models to<br>interactive decisions.</h2><p>We build browser experiences where 3D adds value: selectable products, neighborhood and property visualizations, interactive exhibits, and explorable configurations. This original scene uses simple procedural geometry to show the interaction system clearly—it's not sold as a finished game environment.</p><a href="../../services/3d/">Discuss a real 3D project ↗</a></div>
+<div class="features"><div><b>01 / Interaction</b>Raycast selection with a live location data panel.</div><div><b>02 / Camera</b>Orbit controls, bounded zoom and preset perspectives.</div><div><b>03 / Variation</b>Two plots can activate or remove proposed alternatives.</div><div><b>04 / Delivery</b>Responsive WebGL demo built without remote model files.</div></div>
+</section>
+</main>
+<footer class="footer"><span>© 2026 LEGACY LABS / COSIE — ORIGINAL INTERACTIVE PROTOTYPE</span><span><a href="../../services/">All services</a> · <a href="../../privacy.html">Privacy</a></span></footer>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const canvasRoot=document.getElementById('viewport');
+const load=document.getElementById('loading');
+const renderStatus=document.getElementById('render-status');
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const screen=document.createElement('canvas');
+screen.setAttribute('aria-label','Interactive model of a miniature neighborhood with twelve selectable parcels');
+canvasRoot.prepend(screen);
+let renderer;
+try{
+ renderer=new THREE.WebGLRenderer({canvas:screen,antialias:true,alpha:false,powerPreference:'high-performance'});
+}catch(err){
+ load.innerHTML='<b>WebGL is unavailable on this device.</b><p>Try a modern browser with graphics acceleration enabled. The studio portfolio remains available in the navigation.</p>';
+ renderStatus.textContent='WEBGL UNAVAILABLE';
+ throw err;
+}
+const mobile=window.matchMedia('(max-width:720px)').matches;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.5:2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.5;
+renderer.shadowMap.enabled=!mobile;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xc2dbda);
+scene.fog=new THREE.Fog(0xc2dbda,28,65);
+const camera=new THREE.PerspectiveCamera(42,1,.1,150);
+camera.position.set(25,24,29);
+const controls=new OrbitControls(camera,screen);
+controls.target.set(0,1,0);
+controls.enableDamping=true;
+controls.dampingFactor=.08;
+controls.minDistance=12;
+controls.maxDistance=57;
+controls.minPolarAngle=.16;
+controls.maxPolarAngle=1.49;
+controls.enablePan=false;
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xe9fff9,0x5c7580,2.7));
+const sun=new THREE.DirectionalLight(0xfff6dd,2.4);
+sun.position.set(-11,29,18);sun.castShadow=!mobile;sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-21;sun.shadow.camera.right=21;sun.shadow.camera.top=21;sun.shadow.camera.bottom=-21;
+sun.shadow.normalBias=.04;scene.add(sun);
+const groundMaterial=new THREE.MeshStandardMaterial({color:0xadc8ae,roughness:1});
+const concrete=new THREE.MeshStandardMaterial({color:0xcedbd4,roughness:.93});
+const roadMat=new THREE.MeshStandardMaterial({color:0x667c83,roughness:.98});
+const trim=new THREE.MeshStandardMaterial({color:0xeff2dd,roughness:.75});
+const glass=new THREE.MeshStandardMaterial({color:0x284652,metalness:.16,roughness:.24});
+const gold=new THREE.MeshStandardMaterial({color:0xd8bd75,roughness:.92});
+const grass=new THREE.MeshStandardMaterial({color:0x90b78d,roughness:1});
+function box(w,h,d,material,x,y,z,parent=scene,shadow=true){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);
+ m.castShadow=shadow&&!mobile;m.receiveShadow=true;
+ parent.add(m);return m;
+}
+box(33,.35,29,groundMaterial,0,-.23,0);
+for(let x of [-6.65,0,6.65]){
+ box(1.65,.09,30,roadMat,x,.025,0,scene,false);
+ for(let z=-13;z<14;z+=2.1)box(.07,.012,.8,trim,x,.08,z,scene,false);
+}
+for(let z of [-3.55,3.55]){
+ box(33,.09,1.9,roadMat,0,.035,z,scene,false);
+ for(let x=-16;x<17;x+=2.3)box(.83,.012,.07,trim,x,.09,z,scene,false);
+}
+for(const z of [-3.55,3.55])for(const x of [-6.65,0,6.65]){
+ for(let o=-.66;o<=.66;o+=.22){
+  box(.13,.015,.84,trim,x+o,.091,z,scene,false);
+  box(.84,.015,.13,trim,x,.092,z+o,scene,false);
+ }
+}
+
+const sites=[];
+const pickables=[];
+const palette=[0xc6d5c6,0xc0b6ac,0xc1c9d5,0x9dbbb6,0xd7c1ac,0xc8ccd7,0xc4baba,0xb9c7b0,0xc2d2d4,0xd9caa9];
+const names=['Studio Offices','The Arbour','Northside Workspaces','Civic Library','Eastline Exchange','Artisan Lofts','Market House','Atrium Studios','Slate Residences','The Beacon'];
+const functions=['Commercial','Co-working','Creative studios','Civic','Retail and offices','Residential','Mixed use','Creative studios','Residential','Mixed use'];
+const xs=[-10,-3.45,3.45,10];
+const zs=[-9.1,0,9.1];
+let buildingCount=0;
+const rng=(seed)=>{const x=Math.sin(seed*114.47+17)*43758.5453;return x-Math.floor(x)};
+for(let row=0;row<3;row++)for(let col=0;col<4;col++){
+ const i=row*4+col;
+ const x=xs[col],z=zs[row];
+ const vacant=(i===3||i===8);
+ const site={i,x,z,vacant,name:vacant?(i===3?'Riverside Commons':'The West Lot'):names[buildingCount],type:vacant?'Vacant / option site':functions[buildingCount],height:vacant?0:2.7+rng(i+1)*7.4,active:false};
+ sites.push(site);
+ const base=box(5.3,.23,5.85,concrete,x,.16,z);
+ base.userData.siteId=i;
+ const plinth=box(4.9,.07,5.45,vacant?gold:grass,x,.32,z);
+ plinth.userData.siteId=i;
+ if(vacant){
+  const lot=box(4.5,.065,5.1,gold,x,.36,z,scene,false);lot.userData.siteId=i;pickables.push(lot);
+  // Simple inactive parcel markings: cross inlay
+  box(3.6,.012,.07,trim,x,.402,z,scene,false);
+  box(.07,.012,3.8,trim,x,.403,z,scene,false);
+  const alt=new THREE.Group();scene.add(alt);alt.visible=false;site.alt=alt;
+  if(i===3){
+   box(2.6,.13,2.7,new THREE.MeshStandardMaterial({color:0xb2d8aa}),x,.49,z,alt,false);
+   box(1.1,.25,1.1,new THREE.MeshStandardMaterial({color:0x7d9fa2,metalness:.5}),x,.65,z,alt,false);
+   box(.64,.1,.64,new THREE.MeshStandardMaterial({color:0xadd7df}),x,.83,z,alt,false);
+   for(const a of [-1.8,1.8])box(.16,1.1,.16,new THREE.MeshStandardMaterial({color:0x725f4a}),x+a,.95,z,alt,false);
+  }else{
+   for(const a of [-1.5,1.5])for(const b of [-1.8,1.8]){
+    box(1.15,.34,1.25,new THREE.MeshStandardMaterial({color:0x5f8e68}),x+a,.62,z+b,alt,false);
+   }
+   box(3.5,.12,.53,new THREE.MeshStandardMaterial({color:0xd9d7bf}),x,.57,z,alt,false);
+   box(.2,1.45,.2,new THREE.MeshStandardMaterial({color:0x6b815b}),x,1.26,z,alt,false);
+  }
+ }else{
+  const h=site.height;
+  const w=3.4+rng(i+7)*.45,d=3.7+rng(i+9)*.35;
+  const mainMat=new THREE.MeshStandardMaterial({color:palette[buildingCount],metalness:.02,roughness:.88});
+  const tower=box(w,h,d,mainMat,x,.35+h/2,z);tower.userData.siteId=i;pickables.push(tower);
+  box(w+.2,.17,d+.2,new THREE.MeshStandardMaterial({color:0x5f7774}),x,.37+h,z);
+  const floors=Math.min(13,Math.max(2,Math.floor(h/.9)));
+  for(let f=0;f<floors;f++){
+   const y=.93+f*(h-.7)/floors;
+   for(let b=-1;b<=1;b++){
+    box(.48,.36,.025,glass,x+b*(w/3.5),y,z+d/2+.022,scene,false);
+    box(.48,.36,.025,glass,x+b*(w/3.5),y,z-d/2-.022,scene,false);
+    if(b!==0){
+     box(.025,.36,.47,glass,x+w/2+.019,y,z+b*(d/3),scene,false);
+     box(.025,.36,.47,glass,x-w/2-.019,y,z+b*(d/3),scene,false);
+    }
+   }
+  }
+  box(.5,.08,.48,new THREE.MeshStandardMaterial({color:0x849e9a}),x+w/4,.52+h,z-d/4,scene,false);
+  if(rng(i+14)>.62)box(.08,.65,.08,new THREE.MeshStandardMaterial({color:0x5a7578}),x-w/4,.80+h,z+d/5,scene,false);
+  buildingCount++;
+ }
+}
+const treeTrunk=new THREE.MeshStandardMaterial({color:0x755b4c,roughness:1});
+const treeCrown=new THREE.MeshStandardMaterial({color:0x6e9e80,roughness:1});
+for(const x of [-13.35,-8.2,-3.4,3.4,8.1,13.5])for(const z of [-12.6,-5.5,5.4,12.6]){
+ if(rng(x*3+z)>0.32){
+  box(.12,.6,.12,treeTrunk,x,.65,z,scene,false);
+  const leaves=new THREE.Mesh(new THREE.IcosahedronGeometry(.43,0),treeCrown);
+  leaves.position.set(x,1.27,z);scene.add(leaves);
+ }
+}
+const selector=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(5.55,.15,6.05)),new THREE.LineBasicMaterial({color:0x335a21,linewidth:3,depthTest:false}));
+selector.visible=false;selector.renderOrder=8;scene.add(selector);
+const selectedId=document.getElementById('parcel-id'),selectedTitle=document.getElementById('parcel-title'),selectedDesc=document.getElementById('parcel-desc'),selectedKind=document.getElementById('parcel-kind'),selectedHeight=document.getElementById('parcel-height'),toggle=document.getElementById('lot-toggle');
+const raycaster=new THREE.Raycaster();const pointer=new THREE.Vector2();
+let selected=-1,hover=-1,dragStarted=null;
+function showSelection(i){
+ selected=i;const s=sites[i];selector.visible=true;selector.position.set(s.x,.39,s.z);
+ selectedId.textContent='PARCEL '+String(i+1).padStart(2,'0')+' / DISTRICT_01';
+ selectedTitle.textContent=s.name;
+ selectedKind.textContent=s.vacant?'Development lot':s.type;
+ selectedHeight.textContent=s.vacant?'Ground':s.height.toFixed(1)+' m';
+ selectedDesc.textContent=s.vacant?'A configurable demonstration plot. Switch between a vacant lot and a proposed public-space treatment.': 'A sample '+s.type.toLowerCase()+' building. This procedural massing study demonstrates selection, camera exploration and data-linked inspection—not construction-ready design.';
+ toggle.hidden=!s.vacant;
+ if(s.vacant)toggle.textContent=s.active?'Restore vacant plot':'Show proposed use';
+}
+toggle.addEventListener('click',()=>{
+ if(selected<0)return;const s=sites[selected];if(!s.vacant)return;
+ s.active=!s.active;s.alt.visible=s.active;
+ toggle.textContent=s.active?'Restore vacant plot':'Show proposed use';
+});
+function pick(ev){
+ const r=screen.getBoundingClientRect();if(!r.width||!r.height)return -1;
+ pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(pickables,false);
+ return hits.length?hits[0].object.userData.siteId:-1;
+}
+screen.addEventListener('pointerdown',e=>dragStarted={x:e.clientX,y:e.clientY});
+screen.addEventListener('pointerup',e=>{if(!dragStarted)return;if(Math.hypot(e.clientX-dragStarted.x,e.clientY-dragStarted.y)<8){const id=pick(e);if(id!==-1)showSelection(id)}dragStarted=null});
+screen.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons){const id=pick(e);hover=id;if(selected<0&&id>=0){selector.visible=true;selector.position.set(sites[id].x,.39,sites[id].z)}else if(selected<0){selector.visible=false}screen.style.cursor=id>=0?'pointer':'grab'}});
+screen.addEventListener('pointerleave',()=>{hover=-1;if(selected<0)selector.visible=false});
+const viewOptions={
+ overview:{pos:[25,24,29],target:[0,1,0]},
+ street:{pos:[17,7,23],target:[0,1.1,0]},
+ plan:{pos:[.01,45,.01],target:[0,0,0]},
+ opposite:{pos:[-23,21,-29],target:[0,1,0]}
+};
+let fly=null;
+document.querySelectorAll('[data-preset]').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('[data-preset]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+ const view=viewOptions[button.dataset.preset];
+ fly=reduced?null:{fromPos:camera.position.clone(),fromTarget:controls.target.clone(),endPos:new THREE.Vector3(...view.pos),endTarget:new THREE.Vector3(...view.target),start:performance.now()};
+ if(reduced){camera.position.set(...view.pos);controls.target.set(...view.target);controls.update()}
+}));
+controls.addEventListener('start',()=>fly=null);
+const size=()=>{
+ const width=canvasRoot.clientWidth,height=canvasRoot.clientHeight;
+ camera.aspect=Math.max(1,width)/Math.max(1,height);camera.updateProjectionMatrix();
+ renderer.setSize(width,height,false);
+};size();new ResizeObserver(size).observe(canvasRoot);
+let frames=0;
+renderer.setAnimationLoop(()=>{
+ if(fly){
+  const t=Math.min(1,(performance.now()-fly.start)/750);const ease=1-Math.pow(1-t,3);
+  camera.position.copy(fly.fromPos).lerp(fly.endPos,ease);
+  controls.target.copy(fly.fromTarget).lerp(fly.endTarget,ease);
+  if(t>=1)fly=null;
+ }
+ controls.update();renderer.render(scene,camera);
+ if(++frames===3){load.hidden=true;renderStatus.textContent='WEBGL LIVE · '+(mobile?'MOBILE':'DESKTOP');}
+});
+window.__legacyDistrictQA={getState:()=>({buildings:buildingCount,parcels:sites.length,vacant:sites.filter(x=>x.vacant).length,selected,renderedFrames:frames,renderer:renderer.info.render.calls})};
+</script>
+</body>
+</html>
