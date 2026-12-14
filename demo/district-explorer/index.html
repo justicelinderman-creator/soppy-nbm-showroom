@@ -142,6 +142,8 @@ for(const z of [-3.55,3.55])for(const x of [-6.65,0,6.65]){
 
 const sites=[];
 const pickables=[];
+const windowFacePositions=[];
+const windowSidePositions=[];
 const palette=[0xc6d5c6,0xc0b6ac,0xc1c9d5,0x9dbbb6,0xd7c1ac,0xc8ccd7,0xc4baba,0xb9c7b0,0xc2d2d4,0xd9caa9];
 const names=['Studio Offices','The Arbour','Northside Workspaces','Civic Library','Eastline Exchange','Artisan Lofts','Market House','Atrium Studios','Slate Residences','The Beacon'];
 const functions=['Commercial','Co-working','Creative studios','Civic','Retail and offices','Residential','Mixed use','Creative studios','Residential','Mixed use'];
@@ -187,11 +189,9 @@ for(let row=0;row<3;row++)for(let col=0;col<4;col++){
   for(let f=0;f<floors;f++){
    const y=.93+f*(h-.7)/floors;
    for(let b=-1;b<=1;b++){
-    box(.48,.36,.025,glass,x+b*(w/3.5),y,z+d/2+.022,scene,false);
-    box(.48,.36,.025,glass,x+b*(w/3.5),y,z-d/2-.022,scene,false);
+    windowFacePositions.push([x+b*(w/3.5),y,z+d/2+.022],[x+b*(w/3.5),y,z-d/2-.022]);
     if(b!==0){
-     box(.025,.36,.47,glass,x+w/2+.019,y,z+b*(d/3),scene,false);
-     box(.025,.36,.47,glass,x-w/2-.019,y,z+b*(d/3),scene,false);
+     windowSidePositions.push([x+w/2+.019,y,z+b*(d/3)],[x-w/2-.019,y,z+b*(d/3)]);
     }
    }
   }
@@ -200,6 +200,15 @@ for(let row=0;row<3;row++)for(let col=0;col<4;col++){
   buildingCount++;
  }
 }
+function batchWindows(points,w,h,d){
+ const instanced=new THREE.InstancedMesh(new THREE.BoxGeometry(w,h,d),glass,points.length);
+ const dummy=new THREE.Object3D();
+ for(let i=0;i<points.length;i++){dummy.position.set(...points[i]);dummy.updateMatrix();instanced.setMatrixAt(i,dummy.matrix)}
+ instanced.instanceMatrix.needsUpdate=true;instanced.frustumCulled=false;instanced.castShadow=false;
+ scene.add(instanced);
+}
+batchWindows(windowFacePositions,.48,.36,.025);
+batchWindows(windowSidePositions,.025,.36,.47);
 const treeTrunk=new THREE.MeshStandardMaterial({color:0x755b4c,roughness:1});
 const treeCrown=new THREE.MeshStandardMaterial({color:0x6e9e80,roughness:1});
 for(const x of [-13.35,-8.2,-3.4,3.4,8.1,13.5])for(const z of [-12.6,-5.5,5.4,12.6]){
